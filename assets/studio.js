@@ -1,10 +1,10 @@
 
 const $=id=>document.getElementById(id),c=$('view'),ctx=c.getContext('2d'),S=[-1,1],clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
-let type=0,selected=2,states=[],angle=-.56,tilt=.34,zoom=1,spread=0,target=0,timer,mesh=[],ids,W,H,ratio,frame,focus=false
+let type=0,selected=2,states=[],angle=-.56,tilt=.34,zoom=1,spread=0,target=0,mesh=[],ids,W,H,ratio,frame,focus=false
 const defaults=t=>({on:t?[1,1,1,1,1]:[1,1,1,1],pos:t?[0,6,4,2,0]:[0,0,4,2],side:[0,0,1,1]})
 states=[defaults(0),defaults(1)]
 let state=states[0]
-function say(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',1700)}
+
 function home(){angle=-.56;tilt=.34;zoom=1;focus=false;draw()}
 function front(){angle=0;tilt=.035;draw()}
 function scaleBy(x){zoom=clamp(zoom*x,.55,3);draw()}
@@ -15,15 +15,15 @@ function choose(t){
 if(morph!==null)return
 cancelAnimationFrame(frame);install=null;target=spread=0
 if(t===type){state=states[t];$('parts').scrollTop=0;selected=2;home();ui();return}
-angle=-.56;tilt=.34;zoom=1;focus=false;clearTimeout(timer)
+angle=-.56;tilt=.34;zoom=1;focus=false
 document.body.classList.add('busy');document.querySelectorAll('button').forEach(b=>b.inert=true)
 let start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:3600
 function tick(now){
 let p=clamp((now-start)/duration,0,1);morph=t?p:1-p
-$('msg').textContent=(p<.31?'01   '+(t?'트레이와 레일 분리':'선반 분리'):p<.63?'02   프레임 폭과 높이 변경':'03   '+(t?'선반 장착':'레일과 트레이 장착'))
+
 $('bar').style.width=p*100+'%'
 if(p<1){draw();frame=requestAnimationFrame(tick);return}
-morph=null;type=t;state=states[t];selected=2;document.body.classList.remove('busy');document.querySelectorAll('button').forEach(b=>b.inert=false);$('bar').style.width='0';$('msg').textContent='';ui();draw();$('parts').scrollTop=0
+morph=null;type=t;state=states[t];selected=2;document.body.classList.remove('busy');document.querySelectorAll('button').forEach(b=>b.inert=false);$('bar').style.width='0';ui();draw();$('parts').scrollTop=0
 }
 frame=requestAnimationFrame(tick)
 }
@@ -54,7 +54,7 @@ if(occupied(n,s,selected)){n=free(s);if(n===undefined)return}
 state.side[selected]=s;state.pos[selected]=n;focus=true;ui();draw()
 }
 function names(){return state.on.map((_,j)=>j===0?(type?'기둥 프레임':'기본 프레임'):type?'선반 '+String.fromCharCode(64+j):j===1?'책상 상판':'트레이 '+String.fromCharCode(63+j))}
-function reset(){states[type]=defaults(type);choose(type);say('기본 구성으로 돌아왔어요')}
+function reset(){states[type]=defaults(type);choose(type)}
 function split(){if(matchMedia('(prefers-reduced-motion: reduce)').matches){cancelAnimationFrame(frame);install=null;spread=target=1-target;ui();draw();return}install=null;target=1-target;focus=false;ui();cancelAnimationFrame(frame);function go(){spread+=(target-spread)*.17;if(Math.abs(target-spread)<.005)spread=target;draw();if(spread!==target)frame=requestAnimationFrame(go)}go()}
 function select(i){if(morph!==null)return;selected=i;focus=true;ui();let item=$('parts').children[i];if(item.offsetTop<$('parts').scrollTop||item.offsetTop+item.offsetHeight>$('parts').scrollTop+$('parts').clientHeight)$('parts').scrollTop=item.offsetTop-50;draw()}
 function toggle(){state.on[selected]^=1;if(state.on[selected]&&selected>=(type?1:2)){attach();return}focus=false;ui();draw()}
