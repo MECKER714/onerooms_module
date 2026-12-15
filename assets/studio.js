@@ -40,7 +40,7 @@ state.on[i]=1;state.pos[i]=n;state.side[i]=s;selected=i;attach()
 function attach(){
 cancelAnimationFrame(frame);spread=target;focus=false;ui()
 let item=$('parts').children[selected];$('parts').scrollTop=item.offsetTop-50
-say(names()[selected]+' · '+(state.pos[selected]+1)+'단 장착')
+
 let start=performance.now()
 function tick(now){
 let p=matchMedia("(prefers-reduced-motion: reduce)").matches?1:ease((now-start)/550);install=p===1?null:[selected,1-p];draw()
@@ -57,7 +57,7 @@ function names(){return state.on.map((_,j)=>j===0?(type?'기둥 프레임':'기�
 function reset(){states[type]=defaults(type);choose(type);say('기본 구성으로 돌아왔어요')}
 function split(){if(matchMedia('(prefers-reduced-motion: reduce)').matches){cancelAnimationFrame(frame);install=null;spread=target=1-target;ui();draw();return}install=null;target=1-target;focus=false;ui();cancelAnimationFrame(frame);function go(){spread+=(target-spread)*.17;if(Math.abs(target-spread)<.005)spread=target;draw();if(spread!==target)frame=requestAnimationFrame(go)}go()}
 function select(i){if(morph!==null)return;selected=i;focus=true;ui();let item=$('parts').children[i];if(item.offsetTop<$('parts').scrollTop||item.offsetTop+item.offsetHeight>$('parts').scrollTop+$('parts').clientHeight)$('parts').scrollTop=item.offsetTop-50;draw()}
-function toggle(){state.on[selected]^=1;if(state.on[selected]&&selected>=(type?1:2)){attach();return}focus=false;ui();draw();say(names()[selected]+(state.on[selected]?' 장착 완료':' 분리 완료'))}
+function toggle(){state.on[selected]^=1;if(state.on[selected]&&selected>=(type?1:2)){attach();return}focus=false;ui();draw()}
 function move(n){state.pos[selected]=n;focus=true;ui();draw()}
 function icon(i){
 const frame=i===0,tray=!type&&i>1
